@@ -3,10 +3,6 @@ __pycache__/
 *.py[codz]
 *$py.class
 
-# Stitcher generated artifacts
-**/*.pyi
-# .stitcher/signatures/
-
 # C extensions
 *.so
 
@@ -16,9 +12,6 @@ __pycache__/
 
 *.prof
 *.html
-
-# Stitcher generated artifacts
-**/*.pyi
 
 # Distribution / packaging
 .Python
