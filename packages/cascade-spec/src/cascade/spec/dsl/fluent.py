@@ -13,6 +13,7 @@ T = TypeVar("T")
 
 @dataclass
 class RetryPolicy:
+    """Configuration for task-level error recovery and backoff strategies."""
     max_attempts: int
     delay: float = 0.0
     backoff: float = 1.0  # Multiplier for delay after each retry
@@ -20,6 +21,10 @@ class RetryPolicy:
 
 @dataclass
 class LazyResult(Generic[T]):
+    """
+    A placeholder for the result of a task execution.
+    It holds the task that produces it and the arguments passed to that task.
+    """
     task: Any  # Should be 'Task[T]'
     args: tuple
     kwargs: dict[str, Any]
@@ -35,20 +40,24 @@ class LazyResult(Generic[T]):
         return hash(self._uuid)
 
     def run_if(self, condition: LazyResult) -> LazyResult[T]:
+        """Conditional execution: sets a dependency on a boolean-returning LazyResult."""
         self._condition = condition
         return self
 
     def with_retry(
         self, max_attempts: int = 3, delay: float = 0.0, backoff: float = 1.0
     ) -> LazyResult[T]:
+        """Attaches a retry policy to the task."""
         self._retry_policy = RetryPolicy(max_attempts, delay, backoff)
         return self
 
     def with_cache(self, policy: CachePolicy) -> LazyResult[T]:
+        """Attaches a caching policy to the task."""
         self._cache_policy = policy
         return self
 
     def with_constraints(self, **kwargs) -> LazyResult[T]:
+        """Defines resource requirements (e.g., GPU, Memory) for this specific task instance."""
         # Import internally to avoid circular dependency at module level
         from .constraint import ResourceConstraint
 
@@ -56,12 +65,17 @@ class LazyResult(Generic[T]):
         return self
 
     def after(self, *predecessors: LazyResult) -> LazyResult[T]:
+        """Establishes an explicit sequence dependency (happens-before relationship)."""
         self._dependencies.extend(predecessors)
         return self
 
 
 @dataclass
 class MappedLazyResult(Generic[T]):
+    """
+    Represents the result of mapping a factory over a set of inputs.
+    It resolves to a list of results.
+    """
     factory: Any  # Should be LazyFactory
     mapping_kwargs: dict[str, Any]
     _uuid: str = field(default_factory=lambda: str(uuid4()))
@@ -76,12 +90,14 @@ class MappedLazyResult(Generic[T]):
         return hash(self._uuid)
 
     def run_if(self, condition: LazyResult) -> MappedLazyResult[T]:
+        """Conditional execution for the entire map operation."""
         self._condition = condition
         return self
 
     def with_retry(
         self, max_attempts: int = 3, delay: float = 0.0, backoff: float = 1.0
     ) -> MappedLazyResult[T]:
+        """Attaches a retry policy to each individual task in the map."""
         self._retry_policy = RetryPolicy(max_attempts, delay, backoff)
         return self
 
@@ -96,5 +112,6 @@ class MappedLazyResult(Generic[T]):
         return self
 
     def after(self, *predecessors: LazyResult) -> MappedLazyResult[T]:
+        """Explicit sequencing for the map operation."""
         self._dependencies.extend(predecessors)
         return self

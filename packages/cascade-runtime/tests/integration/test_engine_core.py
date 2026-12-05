@@ -9,6 +9,10 @@ from cascade.test_utils.helpers import MockSolver, SpyExecutor
 
 @pytest.mark.asyncio
 async def test_engine_follows_solver_plan(engine_factory):
+    """
+    Tests that Engine correctly iterates over the plan provided by a Solver
+    and calls the Executor for each node in the correct order.
+    """
     # 1. Define a simple workflow
     @cs.task
     def task_a():

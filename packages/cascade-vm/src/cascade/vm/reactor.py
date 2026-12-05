@@ -15,6 +15,10 @@ logger = logging.getLogger(__name__)
 
 
 class Reactor:
+    """
+    The heart of the physics engine.
+    Scans the topology for excited states and fires transitions.
+    """
     def __init__(
         self,
         graph: BipartiteGraph,
@@ -68,6 +72,10 @@ class Reactor:
                 self._outbound_channels[source.id].append(channel)
 
     def prime(self, genesis_trace: dict[str, Any] | None = None) -> None:
+        """
+        Injects initial potential energy (tokens) into the system
+        based on PhysicsDataNode.initial_tokens.
+        """
         genesis_trace = genesis_trace or {}
         for node in self.graph.nodes.values():
             if isinstance(node, PhysicsDataNode) and node.initial_tokens > 0:
@@ -80,6 +88,11 @@ class Reactor:
                     )
 
     def step(self) -> int:
+        """
+        Scans the graph for excited nodes and schedules them for execution.
+        Returns the number of tasks scheduled (fired) in this step.
+        This method is NON-BLOCKING regarding task execution.
+        """
         # 0. Ingress Cycle
         self._process_ingress()
 

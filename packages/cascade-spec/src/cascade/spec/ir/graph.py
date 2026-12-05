@@ -8,6 +8,10 @@ from .fingerprint import Fingerprint
 
 
 class ArgumentKind(str, Enum):
+    """
+    Defines the kind of an argument, aligning with Python's inspect.Parameter kinds
+    and the Stitcher specification.
+    """
     POSITIONAL_ONLY = "POSITIONAL_ONLY"
     POSITIONAL_OR_KEYWORD = "POSITIONAL_OR_KEYWORD"
     VAR_POSITIONAL = "VAR_POSITIONAL"  # *args
@@ -17,6 +21,10 @@ class ArgumentKind(str, Enum):
 
 @dataclass(frozen=True)
 class ArgumentDef:
+    """
+    A specific definition of a single argument in a task's signature.
+    Designed to be serializable.
+    """
     name: str
     kind: ArgumentKind
     annotation: str | None = None
@@ -25,6 +33,11 @@ class ArgumentDef:
 
 @dataclass(frozen=True)
 class TaskDef:
+    """
+    The static intermediate representation (IR) of a Task.
+    This separates the 'definition' of what a task is from the 'node'
+    of where it is used in a graph.
+    """
     name: str
     args: list[ArgumentDef]
     # The stable semantic identity of this task definition.
@@ -39,6 +52,10 @@ class TaskDef:
 
 @dataclass(frozen=True)
 class NodeIR:
+    """
+    Intermediate Representation of a Task instantiation in the logical graph.
+    This is the input to the Compiler Backend.
+    """
     current_node_instance_hash: str
 
     name: str
@@ -74,6 +91,7 @@ class NodeIR:
 
 @dataclass(frozen=True)
 class GraphIR:
+    """A collection of NodeIRs representing the full logical workflow."""
     nodes: list[NodeIR] = field(default_factory=list)
 
     # The logical UUIDs of the LazyResults that were the entry points for generation.

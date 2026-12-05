@@ -25,6 +25,10 @@ from .resolvers import ArgumentResolver, ConstraintResolver
 
 
 class NodeProcessor:
+    """
+    Responsible for executing a single node within a workflow graph.
+    Handles policies such as constraints, caching, retries, and argument resolution.
+    """
     def __init__(
         self,
         executor: Executor,
@@ -57,6 +61,7 @@ class NodeProcessor:
         params: dict[str, Any],
         sub_graph_runner: Callable[[Any, dict[str, Any], StateBackend], Awaitable[Any]],
     ) -> Any:
+        """Executes a node with all associated policies (constraints, cache, retry)."""
         # 1. Pre-check for blocking to improve observability
         if not self.resource_manager.can_acquire(requirements):
             self.bus.publish(
@@ -186,6 +191,7 @@ class NodeProcessor:
     async def _execute_core(
         self, node: Node, executable: Callable, args: list[Any], kwargs: dict[str, Any]
     ) -> Any:
+        """Purely executes the callable via the configured executor."""
         return await self.executor.execute(node, executable, args, kwargs)
 
     async def _handle_successful_outcome(
@@ -196,6 +202,7 @@ class NodeProcessor:
         start_time: float,
         result: Any,
     ) -> Any:
+        """Handles caching and event publishing for a successful execution."""
         duration = time.time() - start_time
         self.bus.publish(
             TaskExecutionFinished(
@@ -223,6 +230,10 @@ class NodeProcessor:
         delay: float,
         start_time: float,
     ) -> bool:
+        """
+        Handles retry logic and event publishing for a failed execution.
+        Returns True if a retry should be attempted, False otherwise.
+        """
         if attempt < max_attempts:
             self.bus.publish(
                 TaskRetrying(

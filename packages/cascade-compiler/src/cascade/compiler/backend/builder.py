@@ -36,6 +36,20 @@ from .wiring.policies.resource import ResourceWiringPolicy
 
 
 class Builder:
+    """
+    The master assembler for the physical graph.
+
+    It orchestrates the compilation process in two distinct phases:
+
+    1. **Phase 1: Materialization (Expansion)**
+       - The `Expander` creates the core Triad for each task.
+       - `ExpansionPolicies` create all auxiliary nodes (constants, resource requestors, etc.).
+       - No connections are allowed between subgraphs in this phase.
+
+    2. **Phase 2: Wiring**
+       - The `WiringHarness` is locked to prevent new node creation.
+       - `WiringPolicies` connect the pre-existing nodes within and between subgraphs.
+    """
     def __init__(self):
         self._expander = Expander()
         self._validator = GraphValidator()
@@ -63,6 +77,7 @@ class Builder:
     def build(
         self, graph_ir: GraphIR, environment: EnvironmentDef
     ) -> CompilationArtifact:
+        """Executes the compilation pipeline: Setup -> Materialization -> Wiring -> Validation -> Manifest Generation."""
         # 1. Initialize Context
         physical_graph = BipartiteGraph()
         wire = WiringHarness(physical_graph)

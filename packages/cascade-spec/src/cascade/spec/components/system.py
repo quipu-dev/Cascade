@@ -14,6 +14,10 @@ class ObservabilitySpec(PhysicsSpec):
 
 
 class EgressSpec(PhysicsSpec):
+    """
+    Contract for the Egress Node.
+    Acts as a sink for graph results.
+    """
     # The physical port name is "in" (reserved keyword in Python).
     # We map it to the attribute 'input_token'.
     input_token = Port.Input("in", role=PortRole.DATA, type=PortType.Token)
@@ -23,6 +27,10 @@ class EgressSpec(PhysicsSpec):
 
 
 class GateSpec(PhysicsSpec):
+    """
+    Contract for a Control Gate.
+    Passes req_in to req_out only when signal_in receives a token.
+    """
     req_in = Port.Input("req_in", role=PortRole.DATA)
     signal_in = Port.Input("signal_in", role=PortRole.SIGNAL)
 
@@ -36,6 +44,7 @@ class GateSpec(PhysicsSpec):
 
 
 class SleepSpec(PhysicsSpec):
+    """Contract for the Time Delay Node."""
     delay_in = Port.Input("delay_in", role=PortRole.DATA, type="float")
     data_in = Port.Input("data_in", role=PortRole.DATA, type=PortType.Token)
     # No outputs (Void) - flow resumes via ChronosService injection

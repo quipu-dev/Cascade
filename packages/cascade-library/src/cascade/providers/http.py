@@ -16,14 +16,17 @@ except ImportError:
 
 @dataclass
 class HttpResponse:
+    """A simple, safe data holder for the HTTP response."""
     status: int
     headers: dict[str, str]
     body: bytes
 
     def text(self, encoding: str = "utf-8") -> str:
+        """Decodes the response body into a string."""
         return self.body.decode(encoding)
 
     def json(self) -> Any:
+        """Parses the response body as JSON and returns a Python object."""
         import json
 
         return json.loads(self.text())
@@ -41,6 +44,7 @@ async def _perform_request(
     data: Any | None = None,
     files: dict[str, str] | None = None,
 ) -> HttpResponse:
+    """Core logic to perform an HTTP request using aiohttp."""
     if httpx is None:
         raise ImportError(
             "The 'httpx' library is required to use the http provider. "

@@ -114,9 +114,6 @@ dev = [
 [tool.hatch.metadata]
 allow-direct-references = true
 
-[tool.stitcher]
-scan_paths = ["packages"]
-
 [tool.pyright]
 include = ["packages"]
 exclude = ["**/node_modules", "**/__pycache__", "**/tests"]

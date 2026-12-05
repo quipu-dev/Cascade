@@ -5,6 +5,7 @@ from typing import Any
 
 
 class InMemoryCacheBackend:
+    """A simple in-memory implementation of the CacheBackend protocol."""
     def __init__(self):
         self._store: dict[str, Any] = {}
         self._expiry: dict[str, float] = {}

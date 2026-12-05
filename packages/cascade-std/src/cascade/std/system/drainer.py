@@ -8,5 +8,10 @@ from cascade.spec.runtime.system import ControlCommand, SystemControlToken
 
 @implements(DrainerSpec)
 def drain_signal(io: DrainerSpec.IO, node: PhysicsNode, resources: Any) -> None:
+    """
+    Receives a trigger and emits a SIG_DRAIN system control token.
+    This signals that a branch of the graph will produce no new data,
+    aiding in graceful shutdown detection.
+    """
     control_token = SystemControlToken(command=ControlCommand.DRAIN)
     io.out = Token(payload=control_token)

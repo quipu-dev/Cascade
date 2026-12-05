@@ -4,6 +4,7 @@ import pytest
 
 @pytest.fixture
 def subflow_file(tmp_path):
+    """Creates a temporary python file defining a subflow."""
     p = tmp_path / "my_flow.py"
     content = """
 import cascade.sdk as cs
@@ -24,6 +25,7 @@ result_node = process(10, multiplier)
 
 @pytest.mark.asyncio
 async def test_subflow_execution(engine, subflow_file):
+    """Test calling a subflow with parameters."""
     # Define a parent workflow that calls the subflow
     # subflow is loaded via provider registry
     sub_result = cs.subflow(
@@ -44,6 +46,7 @@ async def test_subflow_execution(engine, subflow_file):
 
 @pytest.mark.asyncio
 async def test_subflow_file_not_found(engine):
+    """Test error handling for missing file."""
     workflow = cs.subflow(path="non_existent.py", target="foo")
 
     with pytest.raises(FileNotFoundError):
@@ -52,6 +55,7 @@ async def test_subflow_file_not_found(engine):
 
 @pytest.mark.asyncio
 async def test_subflow_target_not_found(engine, subflow_file):
+    """Test error handling for missing target variable."""
     workflow = cs.subflow(path=subflow_file, target="missing_var")
 
     with pytest.raises(ValueError, match="Target 'missing_var' not found"):

@@ -20,6 +20,7 @@ T = TypeVar("T")
 
 
 class Task(Generic[T]):
+    """Wraps a callable to make it return a LazyResult when called."""
     def __init__(
         self,
         func: Callable[..., T],
@@ -40,6 +41,7 @@ class Task(Generic[T]):
         return LazyResult(task=self, args=args, kwargs=kwargs)
 
     def map(self, **kwargs) -> MappedLazyResult[list[T]]:
+        """Applies the task over a sequence of inputs."""
         return MappedLazyResult(factory=self, mapping_kwargs=kwargs)
 
     def __repr__(self):
@@ -52,7 +54,9 @@ class Task(Generic[T]):
 @overload
 def task(
     func: Callable[..., T],
-) -> Task[T]: ...
+) -> Task[T]:
+    """Decorator to convert a function into a Task."""
+    ...
 
 
 @overload
@@ -61,7 +65,9 @@ def task(
     name: str | None = None,
     pure: bool = False,
     mode: str = "blocking",
-) -> Callable[[Callable[..., T]], Task[T]]: ...
+) -> Callable[[Callable[..., T]], Task[T]]:
+    """Decorator to convert a function into a Task."""
+    ...
 
 
 @overload
@@ -71,7 +77,9 @@ def task(
     name: str | None = None,
     pure: bool = False,
     mode: str = "blocking",
-) -> Task[T]: ...
+) -> Task[T]:
+    """Decorator to convert a function into a Task."""
+    ...
 
 
 def task(
@@ -81,6 +89,7 @@ def task(
     pure: bool = False,
     mode: str = "blocking",
 ) -> Task[T] | Callable[[Callable[..., T]], Task[T]]:
+    """Decorator to convert a function into a Task."""
     def wrapper(f: Callable[..., T]) -> Task[T]:
         return Task(f, name=name, pure=pure, mode=mode)
 

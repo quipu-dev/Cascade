@@ -23,6 +23,11 @@ from cascade.spec.runtime.interfaces import Connector
 
 
 class HumanReadableLogSubscriber:
+    """
+    Listens to system events from the EventBus and translates them into
+    semantic messages on the FeedbackBus. It acts as a bridge between
+    the system event domain and the user-facing feedback domain.
+    """
     def __init__(self, event_bus: EventBus):
         # Subscribe to relevant events from the core event_bus
         event_bus.subscribe(RunStarted, self.on_run_started)
@@ -101,6 +106,10 @@ class HumanReadableLogSubscriber:
 
 
 class TelemetrySubscriber:
+    """
+    Listens to runtime events from the EventBus and publishes them as
+    structured telemetry data via a Connector.
+    """
     def __init__(self, event_bus: EventBus, connector: Connector):
         self._connector = connector
         self._source_id = f"{platform.node()}-{os.getpid()}"
@@ -108,6 +117,7 @@ class TelemetrySubscriber:
         event_bus.subscribe(Event, self.on_event)
 
     async def shutdown(self):
+        """Waits for all pending telemetry tasks to complete."""
         if self._pending_tasks:
             await asyncio.gather(*self._pending_tasks, return_exceptions=True)
 
@@ -122,6 +132,10 @@ class TelemetrySubscriber:
         }
 
     def on_event(self, event: Event):
+        """
+        Handles incoming events synchronously and schedules asynchronous publishing.
+        This bridges the synchronous EventBus with the asynchronous Connector.
+        """
         if not event.run_id:
             return
 

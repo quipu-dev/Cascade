@@ -16,6 +16,7 @@ class DiscreteLedger:
 
 
 def _extract_scalar(payload: Any) -> int | float:
+    """Helper to extract scalar value from Ref or raw payload."""
     if isinstance(payload, Ref):
         # v3.1: Try to get hoisted scalar
         if "scalar_value" in payload.meta:
@@ -33,6 +34,11 @@ def _extract_scalar(payload: Any) -> int | float:
 def discrete_allocator(
     io: DiscreteAllocatorSpec.IO, node: PhysicsNode, resources: Any
 ) -> None:
+    """
+    Handles Resource Requests.
+    Inputs: ledger_in, req_in
+    Outputs: ledger_out, gnt_out (if success), req_out (if failed)
+    """
     ledger_token = io.ledger_in
     assert ledger_token is not None, "Ledger token missing"
     ledger_data = ledger_token.payload
@@ -73,6 +79,11 @@ def discrete_allocator(
 def discrete_reclaimer(
     io: DiscreteReclaimerSpec.IO, node: PhysicsNode, resources: Any
 ) -> None:
+    """
+    Handles Resource Releases.
+    Inputs: ledger_in, rel_in
+    Outputs: ledger_out
+    """
     ledger_token = io.ledger_in
     assert ledger_token is not None, "Ledger token missing"
     ledger_data = ledger_token.payload

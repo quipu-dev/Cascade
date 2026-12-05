@@ -16,6 +16,7 @@ def sum_all(numbers: list[int]) -> int:
 
 @pytest.mark.asyncio
 async def test_map_basic(engine):
+    """Test mapping a task over a static list."""
     inputs = [1, 2, 3]
 
     # 1. Map 'double' over the inputs -> [2, 4, 6]
@@ -30,6 +31,7 @@ async def test_map_basic(engine):
 
 @pytest.mark.asyncio
 async def test_map_empty(engine):
+    """Test mapping over an empty list returns an empty list."""
     inputs = []
 
     mapped_results = double.map(x=inputs)
@@ -41,6 +43,7 @@ async def test_map_empty(engine):
 
 @pytest.mark.asyncio
 async def test_map_dynamic_input(engine):
+    """Test mapping over a list produced by an upstream task."""
     @cs.task
     def generate_numbers(n: int) -> list[int]:
         return list(range(n))
@@ -60,6 +63,7 @@ async def test_map_dynamic_input(engine):
 
 @pytest.mark.asyncio
 async def test_map_multiple_args(engine):
+    """Test mapping with multiple iterable arguments."""
     @cs.task
     def add(a: int, b: int) -> int:
         return a + b
@@ -77,6 +81,7 @@ async def test_map_multiple_args(engine):
 
 @pytest.mark.asyncio
 async def test_map_mismatched_lengths(engine):
+    """Test that mapping with mismatched lengths raises an error."""
     @cs.task
     def add(a: int, b: int) -> int:
         return a + b

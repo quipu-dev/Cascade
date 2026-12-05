@@ -9,6 +9,7 @@ pytest.importorskip("yaml")
 
 @pytest.fixture
 def dummy_config_file(tmp_path):
+    """Creates a temporary YAML file."""
     p = tmp_path / "config.yml"
     content = """
 project:
@@ -27,6 +28,7 @@ databases:
 
 @pytest.mark.asyncio
 async def test_load_yaml_provider(engine, dummy_config_file):
+    """Tests that cs.load_yaml correctly loads and parses a file."""
     loaded_data = cs.load_yaml(dummy_config_file)
 
     result = await engine.run(loaded_data)
@@ -37,6 +39,7 @@ async def test_load_yaml_provider(engine, dummy_config_file):
 
 @pytest.mark.asyncio
 async def test_lookup_provider_basic(engine, dummy_config_file):
+    """Tests cs.lookup on a dynamically loaded source."""
     # 1. Explicitly load the config
     config_source = cs.load_yaml(dummy_config_file)
 
@@ -50,6 +53,7 @@ async def test_lookup_provider_basic(engine, dummy_config_file):
 
 @pytest.mark.asyncio
 async def test_lookup_on_static_dict(engine):
+    """Tests that cs.lookup can also work on a simple dictionary provided by a task."""
     @cs.task
     def provide_dict():
         return {"a": {"b": 10}}
@@ -63,6 +67,7 @@ async def test_lookup_on_static_dict(engine):
 
 @pytest.mark.asyncio
 async def test_lookup_missing_key_raises_error(engine):
+    """Tests that a missing key raises a KeyError."""
     @cs.task
     def provide_dict():
         return {"a": 1}
@@ -77,6 +82,7 @@ async def test_lookup_missing_key_raises_error(engine):
 
 @pytest.mark.asyncio
 async def test_lookup_invalid_path_raises_type_error(engine):
+    """Tests that lookup on a non-container value raises TypeError."""
     @cs.task
     def provide_dict():
         return {"a": 1}

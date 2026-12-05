@@ -25,6 +25,13 @@ async def gpu_task(val: int) -> int:
 
 @pytest.mark.asyncio
 async def test_sentry_parks_and_releases_correctly():
+    """
+    Tests the full lifecycle of the Topological Sentry model:
+    1. A task is parked when resources are unavailable.
+    2. A wake-up signal is sent when resources are released.
+    3. The gate fires, re-queuing the parked task.
+    4. Both tasks eventually complete successfully.
+    """
     # 1. Define a resource-constrained environment
     env = EnvironmentDef(
         resources=[ResourceDef(name="gpu", capacity=1, type="discrete")]

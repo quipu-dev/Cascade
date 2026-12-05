@@ -5,6 +5,11 @@ from cascade.execution.graph.model.exceptions import StaticGraphError
 
 @pytest.mark.asyncio
 async def test_task_returning_lazy_result_is_forbidden_at_runtime(engine):
+    """
+    Verifies that the Executor rejects the anti-pattern of a task
+    returning a LazyResult at runtime. This violates the static, declarative nature
+    of Cascade graphs and the new explicit control flow model.
+    """
     @cs.task
     def task_b():
         return "B"

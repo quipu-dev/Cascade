@@ -24,6 +24,7 @@ custom_theme = Theme(
 
 
 class RichCliRenderer(Renderer):
+    """A renderer that uses the 'rich' library for formatted, colorful output."""
     def __init__(
         self,
         store: MessageStore,

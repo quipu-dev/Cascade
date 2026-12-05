@@ -11,5 +11,9 @@ class ControlCommand(StrEnum):
 
 @dataclass(frozen=True)
 class SystemControlToken:
+    """
+    A special token that signals a lifecycle control command to the VM/Reactor.
+    It is NOT a data token and should be handled by a special system bus.
+    """
     command: ControlCommand
     payload: Any = None

@@ -29,6 +29,11 @@ logger = logging.getLogger(__name__)
 
 
 class RuntimeHarness:
+    """
+    The 'Motherboard' for the VM instance.
+    Responsible for assembling the physical environment, buses, and peripheral services
+    required by the Machine to operate within the Runtime context.
+    """
     def __init__(
         self,
         context: ExecutionContext,
@@ -87,6 +92,16 @@ class RuntimeHarness:
 
 
 class VMExecutionStrategy(ExecutionStrategy):
+    """
+    The Next-Gen Execution Strategy based on the Cascade VM (Physics Engine).
+
+    It orchestrates the full lifecycle:
+    1. Compile: Logical Graph -> Physical Assembly
+    2. Link: Register executable code
+    3. Bootstrap: Assemble the Machine and Harness
+    4. Ignite: Inject initial energy
+    5. Run: Drive the Machine loop and harvest results
+    """
     def __init__(self, executor: Executor, bus: EventBus):
         self.executor = executor
         self.bus = bus
@@ -160,6 +175,7 @@ class VMExecutionStrategy(ExecutionStrategy):
                     pass
 
     def _scan_resources(self, graph_ir: GraphIR) -> EnvironmentDef:
+        """Scans the GraphIR to identify required resources and builds an EnvironmentDef."""
         required_resources: set[str] = set()
         for node in graph_ir.nodes:
             if node.constraints:
@@ -174,6 +190,7 @@ class VMExecutionStrategy(ExecutionStrategy):
         return EnvironmentDef(resources=resources)
 
     def _link_code(self, graph_ir: GraphIR, result: GenerationResult) -> CodeRegistry:
+        """Populates the CodeRegistry by mapping canonical hashes to callables."""
         registry = CodeRegistry()
         for node_ir in graph_ir.nodes:
             # Only task nodes need code linking (not map nodes, params, etc. if handled purely by graph)
@@ -194,6 +211,10 @@ class VMExecutionStrategy(ExecutionStrategy):
     def _materialize_constants(
         self, artifact: CompilationArtifact, context: ExecutionContext
     ) -> None:
+        """
+        Scans the physical graph for Constant nodes and ensures their payloads
+        are materialized as Refs in the ObjectStore.
+        """
         for node in artifact.assembly.graph.nodes.values():
             if (
                 isinstance(node, PhysicsDataNode)
@@ -226,6 +247,10 @@ class VMExecutionStrategy(ExecutionStrategy):
         machine_task: asyncio.Task,
         context: ExecutionContext,
     ) -> Any:
+        """
+        The main event loop for the Strategy.
+        Waits for Egress tokens corresponding to the target(s) and assembles the final result.
+        """
         # 1. Identify Target Egress Nodes
         # We need to map Physical Egress ID -> Logical Target Component
 

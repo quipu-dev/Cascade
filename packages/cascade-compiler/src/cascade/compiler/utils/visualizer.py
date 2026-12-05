@@ -7,6 +7,7 @@ from cascade.spec.physical.topology import BipartiteGraph
 
 
 class GraphDumper:
+    """Utility to render a BipartiteGraph into Graphviz DOT format for visualization."""
     def to_dot(self, graph: BipartiteGraph) -> str:
         lines: list[str] = [
             "digraph G {",

@@ -7,6 +7,10 @@ from cascade.spec.physics.binding import implements
 
 @implements(GateSpec)
 def gate_passthrough(io: GateSpec.IO, node: PhysicsNode, resources: Any) -> None:
+    """
+    A simple gate that requires two inputs (a request and a signal)
+    and passes the request token through.
+    """
     # Access inputs via Spec-defined attributes
     # The IO wrapper maps 'io.req_in' -> inputs["req_in"]
     if io.req_in and io.signal_in:

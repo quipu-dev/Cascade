@@ -23,10 +23,15 @@ from .registry import CodeRegistry
 
 
 class LinkerError(RuntimeError):
+    """Raised when linking fails due to missing code implementations."""
     pass
 
 
 class Linker:
+    """
+    The Linker binds a static Assembly to a dynamic CodeRegistry.
+    It produces the function_map required by the Reactor.
+    """
     def link(self, assembly: Assembly, registry: CodeRegistry) -> dict[str, Callable]:
         # Phase 1: Integrity Validation
         self._verify_integrity(assembly, registry)
@@ -49,6 +54,7 @@ class Linker:
         return function_map
 
     def _verify_integrity(self, assembly: Assembly, registry: CodeRegistry) -> None:
+        """Ensures all required code hashes in the assembly exist in the registry."""
         missing_hashes = {
             code_hash
             for code_hash in assembly.symbol_table.values()
@@ -64,6 +70,7 @@ class Linker:
             )
 
     def _resolve_stdlib(self, node_id: str) -> Callable | None:
+        """Resolves infrastructure nodes to standard library implementations."""
         # Dyad Primitives
         if node_id.endswith(f".{NodePrefix.LAUNCH}"):
             return standard_launcher

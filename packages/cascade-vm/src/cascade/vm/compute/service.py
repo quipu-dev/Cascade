@@ -16,6 +16,10 @@ logger = logging.getLogger(__name__)
 
 
 class LocalComputeService:
+    """
+    A background service that listens for ComputeRequests and executes them locally.
+    It embodies the "Data Plane" for a local, in-process execution environment.
+    """
     def __init__(
         self,
         store: ObjectStore,
@@ -44,6 +48,7 @@ class LocalComputeService:
         return self.inbound_queue.empty() and self._active_count == 0
 
     async def run(self) -> None:
+        """The main loop of the service. Continuously fetches and processes requests."""
         self._running = True
         logger.info("LocalComputeService started.")
         try:

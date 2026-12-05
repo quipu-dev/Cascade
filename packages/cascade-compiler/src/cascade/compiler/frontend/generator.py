@@ -18,6 +18,10 @@ class GenerationResult:
 
 
 class IRGenerator:
+    """
+    Compiler Frontend: Converts user-facing LazyResult structures into
+    the Intermediate Representation (GraphIR) used by the backend.
+    """
     def __init__(self):
         self.analyzer = ReflectionAnalyzer()
         self.hashing_service = HashingService()
@@ -29,6 +33,7 @@ class IRGenerator:
         self._visited: dict[str, str] = {}
 
     def generate(self, target: Any) -> GenerationResult:
+        """Main entry point. Generates a GraphIR from a target (usually a LazyResult)."""
         # If target is a list, treat all items as roots. Otherwise, wrap it.
         targets = target if isinstance(target, (list, tuple)) else [target]
         root_logical_ids = []
@@ -45,6 +50,11 @@ class IRGenerator:
         return GenerationResult(ir=ir, executables=self.executables)
 
     def _visit(self, obj: Any) -> Any:
+        """
+        Recursive visitor that transforms LazyResults into Node IDs.
+        Returns the transformed value (e.g., Node ID string for LazyResult,
+        or the literal value for others).
+        """
         if isinstance(obj, LazyResult):
             return self._visit_lazy_result(obj)
         elif isinstance(obj, MappedLazyResult):

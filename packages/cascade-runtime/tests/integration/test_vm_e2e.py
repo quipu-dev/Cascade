@@ -64,6 +64,7 @@ def engine(engine_factory, executor, bus, strategy):
 
 @pytest.mark.asyncio
 async def test_vm_simple_execution(engine):
+    """Test executing a single synchronous task."""
     workflow = add(1, 2)
     result = await engine.run(workflow)
     assert result == 3
@@ -71,6 +72,7 @@ async def test_vm_simple_execution(engine):
 
 @pytest.mark.asyncio
 async def test_vm_async_execution(engine):
+    """Test executing a single asynchronous task."""
     workflow = async_mul(3, 4)
     result = await engine.run(workflow)
     assert result == 12
@@ -78,6 +80,7 @@ async def test_vm_async_execution(engine):
 
 @pytest.mark.asyncio
 async def test_vm_dependency_chain(engine):
+    """Test a chain of dependencies: (1 + 2) * 3."""
     sum_res = add(1, 2)
     workflow = async_mul(sum_res, 3)
 
@@ -87,6 +90,7 @@ async def test_vm_dependency_chain(engine):
 
 @pytest.mark.asyncio
 async def test_vm_error_propagation(engine):
+    """Test that exceptions are propagated correctly."""
     workflow = fail("Boom!")
 
     with pytest.raises(ValueError, match="Boom!"):
@@ -95,6 +99,7 @@ async def test_vm_error_propagation(engine):
 
 @pytest.mark.asyncio
 async def test_vm_list_output(engine):
+    """Test that the VM can return a list of results (implicit gather)."""
     t1 = add(1, 1)
     t2 = add(2, 2)
     workflow = [t1, t2]

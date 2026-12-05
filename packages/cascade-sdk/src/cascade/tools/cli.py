@@ -12,6 +12,17 @@ from cascade.spec.dsl.inputs import ParamSpec
 
 
 def create_cli(target: "LazyResult[Any]") -> Callable[[], None]:
+    """
+    A factory that generates a Typer-based command-line interface for a Cascade workflow.
+    It inspects the workflow context for `cs.Param` definitions and converts them into
+    CLI options.
+
+    Args:
+        target: The final LazyResult of the Cascade workflow.
+
+    Returns:
+        A function that, when called, will run the Typer CLI application.
+    """
     if typer is None:
         raise ImportError(
             "The 'typer' library is required to use the cli tool. "

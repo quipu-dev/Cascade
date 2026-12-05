@@ -7,11 +7,17 @@ from cascade.spec.physical.object import Ref
 
 
 class InMemoryObjectStore:
+    """
+    A reference implementation of ObjectStore using an in-memory dictionary.
+    Suitable for development, testing, and single-process execution.
+    URI Scheme: mem://<uuid>
+    """
     def __init__(self):
         # Storage: uri -> (obj, metadata)
         self._store: dict[str, tuple[Any, dict[str, Any]]] = {}
 
     def put(self, obj: Any, metadata: dict[str, Any] | None = None) -> Ref:
+        """Store an object in memory and return a Reference."""
         # 1. Generate URI
         uid = str(uuid.uuid4())
         uri = f"mem://{uid}"
@@ -30,6 +36,7 @@ class InMemoryObjectStore:
         return Ref(uri=uri, meta=meta)
 
     def get(self, ref: Ref) -> Any:
+        """Dereference a Reference to retrieve the actual object."""
         if ref.uri not in self._store:
             raise KeyError(f"Object not found: {ref.uri}")
 
@@ -37,6 +44,10 @@ class InMemoryObjectStore:
         return obj
 
     def peek(self, ref: Ref) -> Ref:
+        """
+        Retrieve the latest metadata for a Reference.
+        For InMemoryStore, this is a cheap lookup.
+        """
         if ref.uri not in self._store:
             # If the object is missing in the store but we have a Ref,
             # we consider it "gone" or invalid, but peek typically shouldn't fail hard
@@ -51,5 +62,6 @@ class InMemoryObjectStore:
         return Ref(uri=ref.uri, meta=meta)
 
     def delete(self, ref: Ref) -> None:
+        """Physically destroy the object."""
         if ref.uri in self._store:
             del self._store[ref.uri]

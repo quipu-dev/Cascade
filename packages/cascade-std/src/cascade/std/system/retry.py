@@ -7,6 +7,17 @@ from cascade.spec.physics.binding import implements
 
 @implements(RetrySpec)
 def standard_retry_logic(io: RetrySpec.IO, node: RetryNode, resources: Any) -> None:
+    """
+    Implements topological retry logic.
+
+    Inputs:
+        - error_in: The error token from the failed task.
+        - context_in: The original input context token.
+
+    Outputs:
+        - retry_out: The context token, to be routed back for retry.
+        - fail_out: The error token, if retries are exhausted.
+    """
     error_token = io.error_in
     context_token = io.context_in
 

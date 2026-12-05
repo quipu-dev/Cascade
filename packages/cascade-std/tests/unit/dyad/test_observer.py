@@ -13,6 +13,7 @@ def mock_bus() -> MagicMock:
 
 @pytest.fixture
 def mock_resources(mock_bus: MagicMock) -> MagicMock:
+    """Creates a mock resource registry that provides the event queue."""
     registry = MagicMock()
     registry.get.return_value = mock_bus
     return registry

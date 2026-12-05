@@ -9,6 +9,14 @@ from cascade.spec.physics.binding import implements
 def resource_requestor(
     io: ResourceRequestorSpec.IO, node: PhysicsNode, resources: Any
 ) -> None:
+    """
+    Acts as a Tag Injector.
+    Takes a raw amount (from a Const Probe) and wraps it in a Token
+    tagged with this node's ID (or a configured tag).
+
+    In the Builder, we will map this node's ID to something that correlates
+    with the Task ID, so the Broker can route the Grant back.
+    """
     amount_token = io.amount
     assert amount_token is not None, "Amount token missing"
 

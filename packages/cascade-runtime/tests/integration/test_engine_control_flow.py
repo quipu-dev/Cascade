@@ -58,6 +58,7 @@ async def test_run_if_false(engine_factory):
 
 @pytest.mark.asyncio
 async def test_cascade_skip(engine_factory):
+    """Test that if A is skipped, B (which depends on A) is also skipped."""
     @cs.task
     def condition():
         return False

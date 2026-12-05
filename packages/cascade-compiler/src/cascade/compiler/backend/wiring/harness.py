@@ -5,6 +5,7 @@ from ..expander import SubGraph
 
 
 class WiringError(ValueError):
+    """Raised when an invalid wiring operation is attempted."""
     pass
 
 
@@ -13,14 +14,20 @@ class ArchitectureViolationError(RuntimeError):
 
 
 class WiringHarness:
+    """
+    A safety harness for building BipartiteGraphs.
+    Enforces existence checks and port validation at connection time.
+    """
     def __init__(self, graph: BipartiteGraph):
         self.graph = graph
         self._locked = False
 
     def lock(self) -> None:
+        """Locks the harness, preventing any further node additions."""
         self._locked = True
 
     def add_node(self, node: PhysicsNode) -> None:
+        """Registers a node in the graph, ensuring ID uniqueness."""
         if self._locked:
             raise ArchitectureViolationError(
                 "Cannot add nodes during the Wiring phase. "
@@ -31,6 +38,7 @@ class WiringHarness:
         self.graph.nodes[node.id] = node
 
     def add_subgraph(self, subgraph: SubGraph) -> None:
+        """Registers all nodes and channels from a subgraph."""
         if self._locked:
             raise ArchitectureViolationError(
                 "Cannot add subgraphs during the Wiring phase. "
@@ -55,6 +63,7 @@ class WiringHarness:
         target_id: str,
         target_port: str,
     ) -> None:
+        """Creates a channel between two nodes with strict validation."""
         # 1. Existence Check
         if source_id not in self.graph.nodes:
             raise WiringError(f"Source node '{source_id}' not found in graph.")

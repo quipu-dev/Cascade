@@ -9,7 +9,17 @@ from cascade.spec.specs.dyad import LanderSpec, LauncherSpec
 
 
 class Expander:
+    """
+    The 'Big Bang' engine. 
+    It expands a single logical NodeIR into a physical Triad SubGraph.
+
+    Triad Structure:
+        F_pre (Bleacher) --> D_worker_in --> F_worker --> D_worker_out --> F_post (Stainer)
+               |                                                              ^
+               +---------------------> D_trace -------------------------------+
+    """
     def expand_node(self, node_ir: NodeIR) -> SubGraph:
+        """Expands a NodeIR into a physical Triad."""
         subgraph = SubGraph()
 
         # 1. Generate IDs for all physical entities

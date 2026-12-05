@@ -11,11 +11,13 @@ from cascade.spec.ir.graph import TaskDef
 
 
 def create_mock_node(name: str) -> Node:
+    """Creates a mock Node with structural_id == name."""
     stub_def = TaskDef(name=name, args=[], fingerprint=Fingerprint())
     return Node(current_node_instance_hash=name, definition=stub_def)
 
 
 def create_mock_lazy_result(node_id: str) -> LazyResult:
+    """Creates a mock LazyResult whose UUID matches the node ID for mapping."""
     lr = MagicMock(spec=LazyResult)
     lr._uuid = node_id
     return lr
@@ -23,6 +25,23 @@ def create_mock_lazy_result(node_id: str) -> LazyResult:
 
 @pytest.mark.asyncio
 async def test_flow_manager_pruning_logic():
+    """
+    Test that FlowManager correctly prunes downstream nodes recursively.
+
+    Graph Topology:
+    S (Selector) -> chooses "a" or "b"
+
+    Routes:
+    - "a": A
+    - "b": B -> B_UP (B depends on B_UP)
+
+    Consumer C depends on Router(S)
+
+    If S chooses "a":
+    1. Route "b" (Node B) is not selected.
+    2. B should be pruned.
+    3. B_UP (only used by B) should be recursively pruned.
+    """
     # 1. Setup Nodes
     nodes = [create_mock_node(n) for n in ["S", "A", "B", "B_UP", "C"]]
     n_map = {n.current_node_instance_hash: n for n in nodes}

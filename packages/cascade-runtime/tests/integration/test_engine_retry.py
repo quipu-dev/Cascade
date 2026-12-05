@@ -12,6 +12,7 @@ from cascade.test_utils.helpers import SpySubscriber
 
 @pytest.mark.asyncio
 async def test_retry_success_after_failure(engine_factory):
+    """Tests that a task retries based on events and eventually succeeds."""
     call_count = 0
 
     @cs.task
@@ -45,6 +46,7 @@ async def test_retry_success_after_failure(engine_factory):
 
 @pytest.mark.asyncio
 async def test_retry_exhausted_failure(engine_factory):
+    """Tests that a task fails after exhausting all retries, based on events."""
     call_count = 0
 
     @cs.task

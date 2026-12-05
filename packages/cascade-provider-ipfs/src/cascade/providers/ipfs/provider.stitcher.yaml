@@ -1,4 +1,0 @@
-"_ipfs_add_task": |-
-  Adds a local file to IPFS and returns its CID.
-"_ipfs_cat_task": |-
-  Fetches content from IPFS for a given CID.

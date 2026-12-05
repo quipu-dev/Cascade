@@ -23,6 +23,7 @@ from cascade.spec.ir.graph import NodeIR
 
 @dataclass
 class _StubLazyResult:
+    """A minimal stub to satisfy runtime checks for UUID presence."""
     _uuid: str
 
 
@@ -70,6 +71,7 @@ class IRToRuntimeAdapter:
         return self.graph, instance_map, executables
 
     def _is_dependency(self, value: Any) -> bool:
+        """Check if a value looks like a node reference (Physical ID)."""
         return bool(isinstance(value, str) and value in self.node_map)
 
     def _create_node(self, node_ir: NodeIR, executables: dict[str, Callable]) -> Node:
@@ -241,6 +243,7 @@ class IRToRuntimeAdapter:
                     )
 
     def _scan_and_create_nested_edges(self, obj: Any, arg_name: str, target_node: Node):
+        """Recursively scan object for Node IDs and create edges."""
         if self._is_dependency(obj):
             source_node = self.node_map[obj]
             self.graph.add_edge(

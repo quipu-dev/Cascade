@@ -10,6 +10,10 @@ from cascade.spec.specs.dyad import LauncherSpec
 
 @pytest.fixture
 def sample_graph_ir():
+    """
+    Creates a GraphIR for a two-node workflow:
+    task_a -> task_b
+    """
     fp = Fingerprint.from_dict({"canonical_code_structure_hash": "abc"})
     task_a_def = TaskDef(name="task_a", args=[], fingerprint=fp)
     task_b_def = TaskDef(

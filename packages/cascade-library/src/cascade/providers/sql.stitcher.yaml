@@ -1,6 +1,0 @@
-"_sql_task": |-
-  Executes a SQL query using the provided connection.
-
-  Note on API Change:
-  The user-facing API is now more explicit. Instead of cs.sql(db="my_db"),
-  the call should be cs.sql(conn=cs.inject("my_db"), ...).

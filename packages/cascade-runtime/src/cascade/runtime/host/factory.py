@@ -32,6 +32,7 @@ def create_engine(
     constraint_manager: ConstraintManager | None = None,
     **kwargs,  # Pass-through for other Engine args like connector, system_resources etc.
 ) -> Engine:
+    """Central factory for creating and assembling a Cascade Engine instance."""
     # 1. Provide sane defaults for core components
     _solver = solver or NativeSolver()
     _executor = executor or LocalExecutor()

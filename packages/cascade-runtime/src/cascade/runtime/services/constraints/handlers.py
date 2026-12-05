@@ -12,6 +12,7 @@ from .rate_limiter import RateLimiter
 
 
 def _matches(scope: str, task_name: str) -> bool:
+    """Helper to check if a task name matches a scope pattern."""
     if scope == "global":
         return True
 
@@ -23,6 +24,7 @@ def _matches(scope: str, task_name: str) -> bool:
 
 
 def _parse_rate_string(rate_str: str) -> float:
+    """Parses '10/m', '5/s', '300/h' into tokens per second."""
     try:
         if not isinstance(rate_str, str):
             return float(rate_str)
@@ -58,6 +60,10 @@ def _parse_rate_string(rate_str: str) -> float:
 
 
 class PauseConstraintHandler(ConstraintHandler):
+    """
+    Handles the 'pause' constraint type.
+    It can pause execution globally or for a specific task.
+    """
     def handles_type(self) -> str:
         return "pause"
 
@@ -74,6 +80,7 @@ class PauseConstraintHandler(ConstraintHandler):
     def check_permission(
         self, task: Node, constraint: GlobalConstraint, context: HandlerContext
     ) -> bool:
+        """Returns False (permission denied) if the task matches the constraint's scope."""
         return not _matches(constraint.scope, task.name)
 
     def append_requirements(
@@ -87,6 +94,10 @@ class PauseConstraintHandler(ConstraintHandler):
 
 
 class ConcurrencyConstraintHandler(ConstraintHandler):
+    """
+    Handles the 'concurrency' constraint type.
+    Maps concurrency limits to dynamic system resources.
+    """
     def handles_type(self) -> str:
         return "concurrency"
 
@@ -128,6 +139,7 @@ class ConcurrencyConstraintHandler(ConstraintHandler):
 
 
 class RateLimitConstraintHandler(ConstraintHandler):
+    """Handles 'rate_limit' constraints using a Token Bucket algorithm."""
     def __init__(self):
         self.limiter = RateLimiter()
 

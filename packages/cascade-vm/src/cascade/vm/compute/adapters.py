@@ -19,12 +19,14 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ProxyDef:
+    """A lightweight proxy for TaskDef to satisfy Executor protocol."""
     is_async: bool
     mode: str = "blocking"
 
 
 @dataclass
 class ProxyNode:
+    """A lightweight proxy for Node to satisfy Executor protocol."""
     name: str
     definition: ProxyDef
     node_type: str = "task"

@@ -14,6 +14,7 @@ def sample_task_two():
 
 class TestCodeRegistry:
     def test_register_and_get(self):
+        """Tests basic registration and retrieval of a function."""
         registry = CodeRegistry()
         sample_hash = "hash_one"
 
@@ -26,11 +27,13 @@ class TestCodeRegistry:
         assert retrieved_func() == "one"
 
     def test_get_missing_raises_key_error(self):
+        """Tests that getting a non-existent hash raises KeyError."""
         registry = CodeRegistry()
         with pytest.raises(KeyError, match="not found in registry"):
             registry.get("non_existent_hash")
 
     def test_reregister_idempotent(self, caplog):
+        """Tests that re-registering the exact same function is a no-op and does not warn."""
         registry = CodeRegistry()
         sample_hash = "hash_one"
 
@@ -46,6 +49,7 @@ class TestCodeRegistry:
         assert registry.get(sample_hash) is sample_task_one
 
     def test_reregister_collision_warns(self, caplog):
+        """Tests that registering a different function with the same hash logs a warning."""
         registry = CodeRegistry()
         sample_hash = "hash_collision"
 

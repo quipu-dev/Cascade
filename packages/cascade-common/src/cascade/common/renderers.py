@@ -17,6 +17,7 @@ LOG_LEVELS = {
 
 
 class CliRenderer(Renderer):
+    """Renders messages as human-readable, formatted text strings."""
     def __init__(
         self,
         store: MessageStore,
@@ -34,6 +35,7 @@ class CliRenderer(Renderer):
 
 
 class JsonRenderer(Renderer):
+    """Renders messages as structured, JSON-formatted strings."""
     def __init__(
         self,
         stream: TextIO | None = None,

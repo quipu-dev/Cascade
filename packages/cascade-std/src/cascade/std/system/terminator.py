@@ -8,6 +8,10 @@ from cascade.spec.runtime.system import ControlCommand, SystemControlToken
 
 @implements(TerminatorSpec)
 def halt_signal(io: TerminatorSpec.IO, node: PhysicsNode, resources: Any) -> None:
+    """
+    Receives a trigger token and emits a SIG_HALT system control token.
+    This requests an immediate, hard shutdown of the Reactor.
+    """
     # The output token is a special system type, not a standard data Token.
     # The VM will need to have a special port/handler for these.
     # We wrap it in a standard token for transport through a standard channel.

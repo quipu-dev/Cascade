@@ -7,6 +7,16 @@ from cascade.spec.physics.binding import implements
 
 @implements(EgressSpec)
 def standard_egress(io: EgressSpec.IO, node: PhysicsNode, resources: Any) -> None:
+    """
+    Standard Egress IC (Physical Exit).
+
+    This node acts as a 'Black Hole' in the physical graph. It consumes a Token
+    and teleports it to the 'system.egress_queue', allowing the Strategy layer
+    to observe the result.
+
+    Ports:
+        - in: The token to export.
+    """
     # 1. Get the Egress Queue
     queue = resources.get("system.egress_queue")
 

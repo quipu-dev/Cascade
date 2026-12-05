@@ -2,6 +2,10 @@ from enum import StrEnum
 
 
 class NodePrefix(StrEnum):
+    """
+    Standard prefixes for Physical Node IDs.
+    These define the 'Atomic Type' of the node in the physical topology.
+    """
     # Data Nodes (Places)
     CONST = "const"  # Constant value holder
     PULSE = "pulse"  # Event trigger (0 tokens, infinite capacity)

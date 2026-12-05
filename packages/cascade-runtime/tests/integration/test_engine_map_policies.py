@@ -10,6 +10,7 @@ from cascade.test_utils.helpers import SpySubscriber
 
 @pytest.mark.asyncio
 async def test_map_with_retry_policy(engine_factory):
+    """Test that .with_retry() applied to .map() is propagated to sub-tasks."""
     call_counts = {}
 
     @cs.task
@@ -44,6 +45,7 @@ async def test_map_with_retry_policy(engine_factory):
 
 @pytest.mark.asyncio
 async def test_map_with_constraints_policy(engine_factory):
+    """Test that .with_constraints() applied to .map() limits concurrency of sub-tasks."""
     @cs.task
     async def slow_task(x):
         await asyncio.sleep(0.05)

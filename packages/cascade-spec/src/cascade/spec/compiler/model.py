@@ -9,6 +9,10 @@ from ..physical.topology import Channel
 
 @dataclass
 class SubGraph:
+    """
+    A comprehensive container for all physical nodes representing a single logical task.
+    It acts as the 'inventory' for the task's physical manifestation.
+    """
     launcher: LauncherNode | None = None
     lander: LanderNode | None = None
 

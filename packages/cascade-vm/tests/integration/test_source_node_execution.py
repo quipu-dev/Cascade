@@ -11,6 +11,7 @@ from cascade.vm.registry import CodeRegistry
 
 @task
 def source_task():
+    """A simple task with no inputs."""
     return "Pulse Fired!"
 
 

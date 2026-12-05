@@ -9,6 +9,10 @@ logger = logging.getLogger(__name__)
 
 
 class Machine:
+    """
+    The Machine coordinates the synchronous Physics Kernel (Reactor) 
+    and the asynchronous Compute Plane (LocalComputeService).
+    """
     def __init__(
         self,
         reactor: ReactorProtocol,
@@ -24,6 +28,7 @@ class Machine:
         self.ingress_queue = reactor.ingress_queue
 
     async def run(self) -> None:
+        """Starts the Machine loop. Runs until the system settles (idle)."""
         logger.info("Machine started.")
 
         # Start Services

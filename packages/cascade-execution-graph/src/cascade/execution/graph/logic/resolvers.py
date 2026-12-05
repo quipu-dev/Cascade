@@ -11,6 +11,12 @@ from cascade.spec.runtime.interfaces import StateBackend
 
 
 class ArgumentResolver:
+    """
+    Resolves arguments by combining:
+    1. Structural bindings (Literal values stored in Node)
+    2. Upstream dependencies (Edges)
+    3. Resource injections
+    """
     async def resolve_cache_inputs(
         self, node: Node, graph: Graph, state_backend: StateBackend
     ) -> dict[str, Any]:
@@ -154,6 +160,10 @@ class ArgumentResolver:
         instance_map: dict[str, Node],
         input_overrides: dict[str, Any] | None,
     ) -> dict[str, Any]:
+        """
+        Shared helper to resolve all incoming DATA edges for a node,
+        respecting the priority of input_overrides from TCO Jumps.
+        """
         resolved_values = {}
         incoming_edges = [
             e
@@ -272,6 +282,7 @@ class ArgumentResolver:
         state_backend: StateBackend,
         graph: Graph,
     ) -> Any:
+        """Helper to get a node's result, with skip penetration logic."""
         if await state_backend.has_result(node_id):
             return await state_backend.get_result(node_id)
 
@@ -304,6 +315,7 @@ class ArgumentResolver:
 
 
 class ConstraintResolver:
+    """Responsible for resolving dynamic resource constraints for a node."""
     async def resolve(
         self,
         node: Node,

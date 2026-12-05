@@ -15,6 +15,7 @@ from cascade.spec.runtime.interfaces import LazyFactory, Provider
 
 @task(name="load_yaml")
 async def _read_yaml_task(path: str) -> dict[str, Any]:
+    """Asynchronously reads and parses a YAML file."""
     if yaml is None:
         raise ImportError(
             "The 'PyYAML' library is required to use the YAML loader. "
@@ -31,6 +32,7 @@ async def _read_yaml_task(path: str) -> dict[str, Any]:
 
 @task(name="lookup")
 def _lookup_task(source: dict[str, Any], key: str) -> Any:
+    """Executes a dot-separated lookup in the provided dictionary."""
     parts = key.split(".")
     current = source
 

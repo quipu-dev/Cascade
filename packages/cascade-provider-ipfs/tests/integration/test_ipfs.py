@@ -10,6 +10,7 @@ FAKE_ADD_RESPONSE = b'{"Name":"test.txt","Hash":"QmHash","Size":"16"}\n'
 
 
 async def mock_ipfs_cat_handler(request: web.Request):
+    """A mock aiohttp handler for the `ipfs cat` RPC call."""
     if request.method != "POST":
         return web.Response(status=405)
 
@@ -20,6 +21,7 @@ async def mock_ipfs_cat_handler(request: web.Request):
 
 
 async def mock_ipfs_add_handler(request: web.Request):
+    """A mock aiohttp handler for the `ipfs add` RPC call."""
     if request.method != "POST":
         return web.Response(status=405)
 
@@ -46,6 +48,7 @@ async def mock_ipfs_add_handler(request: web.Request):
 
 @pytest.fixture
 async def mock_ipfs_server(aiohttp_client):
+    """Fixture to setup the mock IPFS server and patch the provider."""
     # This fixture MUST be async because it uses `await aiohttp_client`.
     # This is the canonical and correct way to write this fixture.
     app = web.Application()
@@ -60,6 +63,7 @@ async def mock_ipfs_server(aiohttp_client):
 
 @pytest.mark.asyncio
 async def test_ipfs_cat_provider(engine, mock_ipfs_server):
+    """Tests the cs.ipfs.cat provider."""
     # Define the Cascade workflow, passing the mock URL explicitly
     workflow = cs.ipfs.cat(cid=TEST_CID, api_base_url=mock_ipfs_server)
 
@@ -72,6 +76,7 @@ async def test_ipfs_cat_provider(engine, mock_ipfs_server):
 
 @pytest.mark.asyncio
 async def test_ipfs_add_provider(engine, mock_ipfs_server, tmp_path):
+    """Tests the cs.ipfs.add provider with local file upload."""
     # Create a temporary file to upload
     test_file = tmp_path / "test.txt"
     test_file.write_bytes(FAKE_CONTENT)

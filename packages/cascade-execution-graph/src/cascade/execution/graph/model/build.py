@@ -11,6 +11,10 @@ from cascade.execution.graph.model.registry import NodeRegistry
 def build_graph(
     target: Any, registry: NodeRegistry | None = None
 ) -> tuple[Graph, dict[str, Node], dict[str, Callable]]:
+    """
+    Legacy compatibility layer for graph building.
+    Internally uses the Cascade Compiler (IRGenerator) and Runtime Adapter.
+    """
     # 1. Generate Intermediate Representation (IR)
     ir = IRGenerator().generate(target)
 

@@ -9,6 +9,7 @@ pytest.importorskip("httpx")  # For the code under test (cascade-library)
 
 @pytest.mark.asyncio
 async def test_http_get_success(engine, aiohttp_client):
+    """Tests a successful GET request using cs.http.get."""
     async def handler(request):
         from aiohttp import web
 
@@ -36,6 +37,7 @@ async def test_http_get_success(engine, aiohttp_client):
 
 @pytest.mark.asyncio
 async def test_http_post_success(engine, aiohttp_client):
+    """Tests a successful POST request using cs.http.post."""
     async def handler(request):
         from aiohttp import web
 
@@ -69,6 +71,7 @@ async def test_http_post_success(engine, aiohttp_client):
 
 @pytest.mark.asyncio
 async def test_http_with_template(engine, aiohttp_client):
+    """Tests that cs.http.get works correctly with cs.template for dynamic URLs."""
     async def user_handler(request):
         from aiohttp import web
 

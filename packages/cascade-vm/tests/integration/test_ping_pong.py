@@ -13,6 +13,7 @@ from cascade.vm.resource_registry import ResourceRegistry
 
 
 def simple_increment(inputs: dict[str, Token], node, resources) -> dict[str, Token]:
+    """The business logic for our F1 node."""
     # Extract
     in_token = inputs["value"]
     val = in_token.payload
@@ -26,6 +27,7 @@ def simple_increment(inputs: dict[str, Token], node, resources) -> dict[str, Tok
 
 @pytest.fixture
 def ping_pong_topology():
+    """Creates a D1 -> F1 -> D2 topology."""
     d1 = PhysicsDataNode(id="D1", name="Input")
     f1 = PhysicsFuncNode(
         id="F1",
@@ -65,6 +67,14 @@ def ping_pong_topology():
 
 @pytest.mark.asyncio
 async def test_ping_pong_flow(ping_pong_topology):
+    """
+    Tests the full end-to-end flow:
+    1. A token is placed in D1.
+    2. Reactor.step() is called.
+    3. F1 should fire, consuming the token from D1.
+    4. PhysicsExecutor runs the increment function.
+    5. A new token with the result is placed in D2.
+    """
     graph, d1, _f1, d2, function_map = ping_pong_topology
 
     memory = VolatileMemory()

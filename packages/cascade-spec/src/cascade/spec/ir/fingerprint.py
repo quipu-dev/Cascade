@@ -13,6 +13,7 @@ FINGERPRINT_KEY_PATTERN = re.compile(
 
 
 class InvalidFingerprintKeyError(KeyError):
+    """Raised when a key does not conform to the required segment-based naming axiom."""
     def __init__(self, key: str):
         super().__init__(
             f"Key '{key}' does not conform to the Fingerprint naming axiom "
@@ -22,6 +23,11 @@ class InvalidFingerprintKeyError(KeyError):
 
 @dataclass
 class Fingerprint:
+    """
+    A structured container for Merkle hashes and structural signatures.
+    It enforces a specific naming convention (state_source_object_type) to ensure
+    architectural consistency across different versions of the system.
+    """
     _hashes: dict[str, str] = field(default_factory=dict)
 
     @staticmethod
@@ -31,6 +37,7 @@ class Fingerprint:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Fingerprint:
+        """Hydrates a dictionary into a Fingerprint object, validating all keys."""
         internal_hashes = {}
         for key, value in data.items():
             cls._validate_key(key)
@@ -39,9 +46,11 @@ class Fingerprint:
         return cls(_hashes=internal_hashes)
 
     def to_dict(self) -> dict[str, str]:
+        """Returns a serializable dictionary representation of all hashes."""
         return self._hashes.copy()
 
     def get(self, key: str, default: str | None = None) -> str | None:
+        """Retrieves a specific hash by its semantic key."""
         # We validate key on read too, to ensure consumer uses correct keys
         self._validate_key(key)
         return self._hashes.get(key, default)

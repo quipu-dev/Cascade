@@ -12,6 +12,7 @@ from cascade.bus.events import (
 
 @cs.resource
 def config():
+    """A simple resource that provides a config dict."""
     print("SETUP: config")
     yield {"db_url": "production_url"}
     print("TEARDOWN: config")
@@ -19,6 +20,7 @@ def config():
 
 @cs.resource
 def db_connection(config: dict = cs.inject("config")):
+    """A resource that depends on another resource."""
     print(f"SETUP: db_connection using {config['db_url']}")
     connection = MagicMock()
     connection.url = config["db_url"]
@@ -32,6 +34,7 @@ def db_connection(config: dict = cs.inject("config")):
 
 @cs.task
 def task_using_resource(conn=cs.inject("db_connection")):
+    """A task that injects a resource."""
     assert isinstance(conn, MagicMock)
     return conn.url
 
@@ -41,6 +44,7 @@ def task_using_resource(conn=cs.inject("db_connection")):
 
 @pytest.mark.asyncio
 async def test_di_end_to_end(engine_factory):
+    """Tests the full lifecycle: registration, injection, execution, teardown."""
     engine = engine_factory()
     engine.register(config)
     engine.register(db_connection)
@@ -52,6 +56,7 @@ async def test_di_end_to_end(engine_factory):
 
 @pytest.mark.asyncio
 async def test_resource_events(engine_factory, bus_and_spy):
+    """Tests that resource lifecycle events are emitted."""
     bus, spy = bus_and_spy
 
     engine = engine_factory(bus=bus)
@@ -81,6 +86,7 @@ async def test_resource_events(engine_factory, bus_and_spy):
 
 @pytest.mark.asyncio
 async def test_resource_override(engine_factory):
+    """Tests that a resource can be overridden for testing."""
     @cs.resource
     def mock_db_connection():
         print("SETUP: mock_db_connection")
@@ -110,6 +116,7 @@ async def test_resource_override(engine_factory):
 
 
 def test_resource_must_be_generator():
+    """Tests that a non-generator function cannot be a resource."""
     with pytest.raises(TypeError, match="must be a generator"):
 
         @cs.resource
@@ -119,6 +126,10 @@ def test_resource_must_be_generator():
 
 @pytest.mark.asyncio
 async def test_unregistered_resource_raises_error(engine):
+    """
+    Verifies that asking for an unregistered resource raises a NameError.
+    This covers the missing line 98 in resource_container.py.
+    """
     # Note: We do NOT register any resources.
 
     @cs.task
@@ -132,6 +143,10 @@ async def test_unregistered_resource_raises_error(engine):
 
 
 def test_resource_scan_finds_inject_in_dict():
+    """
+    Verifies that resource scanning correctly finds Inject objects
+    nested inside dictionaries. This covers missing line 84.
+    """
     from cascade.execution.graph.model.build import build_graph
     from cascade.runtime.services.resources.container import ResourceContainer
 

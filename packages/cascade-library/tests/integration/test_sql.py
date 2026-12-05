@@ -34,12 +34,14 @@ def sqlite_db():
 
 @pytest.fixture
 def db_engine(engine):
+    """Provides a Cascade Engine with the sqlite_db resource pre-registered."""
     engine.register(sqlite_db)
     return engine
 
 
 @pytest.mark.asyncio
 async def test_sql_query_success(db_engine):
+    """Test a basic SELECT query."""
     # Define a workflow using the 'sqlite_db' resource via explicit injection
     users = cs.sql("SELECT * FROM users ORDER BY name", conn=cs.inject("sqlite_db"))
 
@@ -52,6 +54,7 @@ async def test_sql_query_success(db_engine):
 
 @pytest.mark.asyncio
 async def test_sql_with_params(db_engine):
+    """Test a query with parameters."""
     target = cs.sql(
         "SELECT * FROM users WHERE name = :name",
         conn=cs.inject("sqlite_db"),
@@ -66,6 +69,7 @@ async def test_sql_with_params(db_engine):
 
 @pytest.mark.asyncio
 async def test_sql_missing_resource(engine):
+    """Test failure when the specified DB resource is not registered."""
     target = cs.sql("SELECT 1", conn=cs.inject("non_existent_db"))
 
     # We don't register anything
@@ -76,6 +80,7 @@ async def test_sql_missing_resource(engine):
 
 
 def test_sql_factory_returns_task_object():
+    """Verify that cs.sql is now a Task object that supports composition."""
     # .map() is a method on the Task object itself
     assert hasattr(cs.sql, "map")
     assert callable(cs.sql.map)
@@ -85,6 +90,10 @@ def test_sql_factory_returns_task_object():
 
 
 def test_sql_lazy_result_supports_policies():
+    """
+    Verify that the result of calling cs.sql(...) is a LazyResult
+    that supports policy chaining.
+    """
     # We don't need to run this, just check the type and methods.
     # A dummy connection is needed to satisfy the signature.
     lazy_result = cs.sql("SELECT 1", conn=cs.inject("dummy_db"))

@@ -1,5 +1,0 @@
-test_blind_optimism_without_linker: |-
-  Demonstrates that without the Linker, the VM starts even if code is missing,
-  leading to a runtime failure (or "blind optimism").
-test_linker_enforces_integrity: |-
-  Demonstrates that the Linker correctly identifies missing code and prevents startup.

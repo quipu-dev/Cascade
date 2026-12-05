@@ -7,6 +7,7 @@ from cascade.test_utils.helpers import SpySubscriber
 
 @pytest.mark.asyncio
 async def test_pruning_exclusive_branches(engine_factory):
+    """Test that branches exclusive to a router are pruned when not selected."""
     @cs.task
     def get_route():
         return "a"
@@ -58,6 +59,10 @@ async def test_pruning_exclusive_branches(engine_factory):
 
 @pytest.mark.asyncio
 async def test_pruning_shared_dependency(engine_factory):
+    """
+    Test that a dependency shared between branches (or external tasks)
+    is NOT pruned even if one consumer branch is pruned.
+    """
     @cs.task
     def get_route():
         return "a"

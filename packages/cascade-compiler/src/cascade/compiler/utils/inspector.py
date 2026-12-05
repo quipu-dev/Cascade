@@ -36,6 +36,7 @@ class GraphInspector:
     def assert_port_exists(
         self, node_id: str, port_name: str, direction: str = "output"
     ) -> None:
+        """direction: 'input' or 'output'"""
         node = self.get_func_node(node_id)
         ports = node.input_ports if direction == "input" else node.output_ports
         if port_name not in ports:

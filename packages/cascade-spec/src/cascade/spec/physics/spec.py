@@ -6,6 +6,10 @@ from .core import PortDef, PortDirection
 
 
 class PhysicsSpecMeta(type):
+    """
+    Metaclass that collects PortDef descriptors and registers them
+    into `input_ports` and `output_ports` dictionaries on the class.
+    """
     input_ports: dict[str, PortDef]
     output_ports: dict[str, PortDef]
 
@@ -43,5 +47,11 @@ class PhysicsSpecMeta(type):
 
 
 class PhysicsSpec(metaclass=PhysicsSpecMeta):
+    """
+    Base class for all Physical Node Specifications.
+
+    Subclasses should define ports using the `Port.Input` and `Port.Output` helpers.
+    The metaclass will automatically aggregate these into `input_ports` and `output_ports`.
+    """
     input_ports: ClassVar[dict[str, PortDef]]
     output_ports: ClassVar[dict[str, PortDef]]
